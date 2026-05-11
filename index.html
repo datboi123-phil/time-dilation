@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Relativity Time Dilation Simulator</title>
+
+<style>
+
+/* =========================================================
+   GLOBAL STYLES
+========================================================= */
+
+body{
+    margin:0;
+    background:#000;
+    color:white;
+    font-family:Arial, sans-serif;
+    overflow-x:hidden;
+    text-align:center;
+}
+
+/* =========================================================
+   SPACE BACKGROUND
+========================================================= */
+
+#space{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:
+    radial-gradient(circle at center,
+    #0b1020 0%,
+    #000 100%);
+}
+
+.star{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:white;
+    border-radius:50%;
+    opacity:0.8;
+}
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.container{
+    position:relative;
+    z-index:2;
+    padding:20px;
+}
+
+.section{
+    margin-bottom:60px;
+    border-bottom:1px solid #222;
+    padding-bottom:50px;
+}
+
+h1,h2{
+    color:#00c6ff;
+}
+
+/* =========================================================
+   TABLES
+========================================================= */
+
+table{
+    margin:auto;
+    border-collapse:collapse;
+    width:min(95%,700px);
+    background:#111827;
+}
+
+th,td{
+    border:1px solid #333;
+    padding:12px;
+}
+
+th{
+    background:#1f2937;
+    color:#00c6ff;
+}
+
+/* =========================================================
+   CLOCKS
+========================================================= */
+
+.clock-row{
+    display:flex;
+    justify-content:center;
+    gap:60px;
+    flex-wrap:wrap;
+    margin-top:30px;
+}
+
+.clock-wrapper{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+}
+
+.clock-label{
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.clock{
+    position:relative;
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    border:4px solid white;
+    background:rgba(255,255,255,0.03);
+    box-shadow:0 0 20px rgba(255,255,255,0.1);
+}
+
+.number{
+    position:absolute;
+    width:20px;
+    height:20px;
+    transform:translate(-50%, -50%);
+    font-size:13px;
+}
+
+/* =========================================================
+   CLOCK HANDS
+========================================================= */
+
+.hand{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform-origin:100% 50%;
+    transform:translate(-100%, -50%);
+    border-radius:5px;
+}
+
+.hour{
+    width:50px;
+    height:4px;
+    background:white;
+}
+
+.minute{
+    width:70px;
+    height:3px;
+    background:#ccc;
+}
+
+.second{
+    width:80px;
+    height:2px;
+    background:red;
+}
+
+.center{
+    position:absolute;
+    width:10px;
+    height:10px;
+    background:white;
+    border-radius:50%;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+}
+
+/* =========================================================
+   CONTROLS
+========================================================= */
+
+.controls{
+    margin-top:25px;
+}
+
+input[type=range]{
+    width:300px;
+}
+
+button{
+    padding:8px 18px;
+    background:#111827;
+    color:white;
+    border:1px solid #00c6ff;
+    cursor:pointer;
+    margin-left:10px;
+}
+
+button:hover{
+    background:#00c6ff;
+    color:black;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ======================================================
+     SPACE BACKGROUND
+====================================================== -->
+
+<div id="space"></div>
+
+<div class="container">
+
+<!-- ======================================================
+     SECTION 1
+====================================================== -->
+
+<div class="section">
+
+<h1>Special Relativity Time Dilation</h1>
+
+<table>
+<tr>
+    <th>Velocity</th>
+    <th>Fraction of c</th>
+    <th>Lorentz Factor (γ)</th>
+    <th>Earth - Space Time Difference</th>
+</tr>
+
+<tr>
+    <td id="space-kmps">0 km/s</td>
+    <td id="space-c">0.000 c</td>
+    <td id="space-gamma">1.0000</td>
+    <td id="space-diff">0.00 s</td>
+</tr>
+</table>
+
+<div class="clock-row">
+
+<div class="clock-wrapper">
+
+<div class="clock-label">
+Earth Clock
+</div>
+
+<div class="clock">
+
+<div id="clock1-numbers"></div>
+
+<div class="hand hour" id="h1"></div>
+<div class="hand minute" id="m1"></div>
+<div class="hand second" id="s1"></div>
+
+<div class="center"></div>
+
+</div>
+</div>
+
+<div class="clock-wrapper">
+
+<div class="clock-label">
+Space Clock
+</div>
+
+<div class="clock">
+
+<div id="clock2-numbers"></div>
+
+<div class="hand hour" id="h2"></div>
+<div class="hand minute" id="m2"></div>
+<div class="hand second" id="s2"></div>
+
+<div class="center"></div>
+
+</div>
+</div>
+
+</div>
+
+<div class="controls">
+
+<input type="range"
+min="0"
+max="0.99"
+step="0.01"
+value="0"
+id="space-slider">
+
+<button onclick="resetSpace()">
+Reset
+</button>
+
+</div>
+
+</div>
+
+<!-- ======================================================
+     SECTION 2
+====================================================== -->
+
+<div class="section">
+
+<h2>Hafele–Keating Experiment Simulation</h2>
+
+<table>
+
+<tr>
+    <th>Plane Speed</th>
+    <th>Fraction of c</th>
+    <th>Eastbound γ</th>
+    <th>Earth - Eastbound Difference</th>
+</tr>
+
+<tr>
+    <td id="hk-kmps">0 km/s</td>
+    <td id="hk-c">0.000 c</td>
+    <td id="hk-gamma">1.0000</td>
+    <td id="hk-diff">0.00 s</td>
+</tr>
+
+</table>
+
+<div class="clock-row">
+
+<div class="clock-wrapper">
+
+<div class="clock-label">
+West → East
+</div>
+
+<div class="clock">
+
+<div id="clock3-numbers"></div>
+
+<div class="hand hour" id="h3"></div>
+<div class="hand minute" id="m3"></div>
+<div class="hand second" id="s3"></div>
+
+<div class="center"></div>
+
+</div>
+</div>
+
+<div class="clock-wrapper">
+
+<div class="clock-label">
+East → West
+</div>
+
+<div class="clock">
+
+<div id="clock4-numbers"></div>
+
+<div class="hand hour" id="h4"></div>
+<div class="hand minute" id="m4"></div>
+<div class="hand second" id="s4"></div>
+
+<div class="center"></div>
+
+</div>
+</div>
+
+</div>
+
+<div class="controls">
+
+<input type="range"
+min="0"
+max="0.90"
+step="0.01"
+value="0"
+id="plane-slider">
+
+<button onclick="resetHK()">
+Reset
+</button>
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
+/*
+Speed of light in km/s
+*/
+const C = 299792;
+
+/*
+Artificial Earth rotation speed
+scaled for visibility
+*/
+const EARTH_ROTATION_C = 0.05;
+
+/* =========================================================
+   TIME VARIABLES
+========================================================= */
+
+let earthTime = 0;
+let shipTime = 0;
+
+let eastboundTime = 0;
+let westboundTime = 0;
+
+/* =========================================================
+   DOM REFERENCES
+========================================================= */
+
+const spaceSlider = document.getElementById("space-slider");
+const planeSlider = document.getElementById("plane-slider");
+
+/* Clock Hands */
+
+const h1 = document.getElementById("h1");
+const m1 = document.getElementById("m1");
+const s1 = document.getElementById("s1");
+
+const h2 = document.getElementById("h2");
+const m2 = document.getElementById("m2");
+const s2 = document.getElementById("s2");
+
+const h3 = document.getElementById("h3");
+const m3 = document.getElementById("m3");
+const s3 = document.getElementById("s3");
+
+const h4 = document.getElementById("h4");
+const m4 = document.getElementById("m4");
+const s4 = document.getElementById("s4");
+
+/* =========================================================
+   LORENTZ FACTOR
+========================================================= */
+
+function gamma(v){
+
+    /*
+    Prevent impossible speeds
+    */
+    v = Math.min(v, 0.999999);
+
+    return 1 / Math.sqrt(1 - (v * v));
+}
+
+/* =========================================================
+   CREATE CLOCK NUMBERS
+========================================================= */
+
+function createClockNumbers(id){
+
+    const container = document.getElementById(id);
+
+    for(let i = 1; i <= 12; i++){
+
+        const number = document.createElement("div");
+
+        number.className = "number";
+
+        const angle = i * 30 * Math.PI / 180;
+
+        const radius = 75;
+        const center = 90;
+
+        number.style.left =
+            center + radius * Math.sin(angle) + "px";
+
+        number.style.top =
+            center - radius * Math.cos(angle) + "px";
+
+        number.innerText = i;
+
+        container.appendChild(number);
+    }
+}
+
+/* =========================================================
+   UPDATE CLOCK HANDS
+========================================================= */
+
+function setClock(hourHand, minuteHand, secondHand, time){
+
+    const hours =
+        (time / 3600) % 12;
+
+    const minutes =
+        (time / 60) % 60;
+
+    const seconds =
+        time % 60;
+
+    hourHand.style.transform =
+        `translate(-100%, -50%)
+         rotate(${hours * 30 + minutes * 0.5}deg)`;
+
+    minuteHand.style.transform =
+        `translate(-100%, -50%)
+         rotate(${minutes * 6}deg)`;
+
+    secondHand.style.transform =
+        `translate(-100%, -50%)
+         rotate(${seconds * 6}deg)`;
+}
+
+/* =========================================================
+   RESET FUNCTIONS
+========================================================= */
+
+function resetSpace(){
+
+    earthTime = 0;
+    shipTime = 0;
+
+    spaceSlider.value = 0;
+}
+
+function resetHK(){
+
+    eastboundTime = 0;
+    westboundTime = 0;
+
+    planeSlider.value = 0;
+}
+
+/* =========================================================
+   STARFIELD
+========================================================= */
+
+const space = document.getElementById("space");
+
+const stars = [];
+
+for(let i = 0; i < 150; i++){
+
+    const star = document.createElement("div");
+
+    star.className = "star";
+
+    star.style.left =
+        Math.random() * window.innerWidth + "px";
+
+    star.style.top =
+        Math.random() * window.innerHeight + "px";
+
+    space.appendChild(star);
+
+    stars.push(star);
+}
+
+/* =========================================================
+   REAL TIME ANIMATION LOOP
+========================================================= */
+
+/*
+Using real elapsed time prevents
+FPS-dependent physics
+*/
+
+let previousTime = performance.now();
+
+function animate(currentTime){
+
+    /*
+    Real elapsed seconds
+    */
+    const dt =
+        (currentTime - previousTime) / 1000;
+
+    previousTime = currentTime;
+
+    /* =====================================================
+       SPECIAL RELATIVITY
+    ===================================================== */
+
+    const vSpace =
+        parseFloat(spaceSlider.value);
+
+    const gSpace =
+        gamma(vSpace);
+
+    /*
+    Earth reference clock
+    */
+    earthTime += dt;
+
+    /*
+    Proper time on moving ship
+    */
+    shipTime += dt / gSpace;
+
+    /*
+    Update clocks
+    */
+    setClock(h1, m1, s1, earthTime);
+    setClock(h2, m2, s2, shipTime);
+
+    /*
+    Update table
+    */
+    document.getElementById("space-kmps")
+    .textContent =
+        (vSpace * C).toFixed(0) + " km/s";
+
+    document.getElementById("space-c")
+    .textContent =
+        vSpace.toFixed(3) + " c";
+
+    document.getElementById("space-gamma")
+    .textContent =
+        gSpace.toFixed(4);
+
+    document.getElementById("space-diff")
+    .textContent =
+        (earthTime - shipTime).toFixed(2) + " s";
+
+    /* =====================================================
+       HAFELE–KEATING
+    ===================================================== */
+
+    const vPlane =
+        parseFloat(planeSlider.value);
+
+    /*
+    Relative velocities
+    */
+
+    let eastVelocity =
+        EARTH_ROTATION_C + vPlane;
+
+    let westVelocity =
+        Math.abs(EARTH_ROTATION_C - vPlane);
+
+    /*
+    Prevent > c
+    */
+    eastVelocity =
+        Math.min(eastVelocity, 0.999999);
+
+    westVelocity =
+        Math.min(westVelocity, 0.999999);
+
+    /*
+    Gamma factors
+    */
+
+    const gEarth =
+        gamma(EARTH_ROTATION_C);
+
+    const gEast =
+        gamma(eastVelocity);
+
+    const gWest =
+        gamma(westVelocity);
+
+    /*
+    Relative proper time rates
+    */
+
+    const eastRatio =
+        gEarth / gEast;
+
+    const westRatio =
+        gEarth / gWest;
+
+    /*
+    Update plane times
+    */
+
+    eastboundTime +=
+        dt * eastRatio;
+
+    westboundTime +=
+        dt * westRatio;
+
+    /*
+    Update clocks
+    */
+
+    setClock(h3, m3, s3, eastboundTime);
+    setClock(h4, m4, s4, westboundTime);
+
+    /*
+    Update table
+    */
+
+    document.getElementById("hk-kmps")
+    .textContent =
+        (vPlane * C).toFixed(0) + " km/s";
+
+    document.getElementById("hk-c")
+    .textContent =
+        vPlane.toFixed(3) + " c";
+
+    document.getElementById("hk-gamma")
+    .textContent =
+        gEast.toFixed(4);
+
+    document.getElementById("hk-diff")
+    .textContent =
+        (earthTime - eastboundTime).toFixed(2)
+        + " s";
+
+    /* =====================================================
+       STAR MOVEMENT
+    ===================================================== */
+
+    const speed =
+        Math.max(vSpace, vPlane);
+
+    stars.forEach(star => {
+
+        let y =
+            parseFloat(star.style.top);
+
+        y += speed * 4;
+
+        if(y > window.innerHeight){
+
+            y = 0;
+
+            star.style.left =
+                Math.random() *
+                window.innerWidth + "px";
+        }
+
+        star.style.top = y + "px";
+    });
+
+    requestAnimationFrame(animate);
+}
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+createClockNumbers("clock1-numbers");
+createClockNumbers("clock2-numbers");
+createClockNumbers("clock3-numbers");
+createClockNumbers("clock4-numbers");
+
+/*
+Start animation
+*/
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
